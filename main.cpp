@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <iostream>
-#include <limits>
 #include <vector>
 
 bool isSorted(const std::vector<int>& numbers) {
@@ -10,6 +9,22 @@ bool isSorted(const std::vector<int>& numbers) {
         }
     }
     return true;
+}
+
+unsigned int highestBitMask(const std::vector<int>& numbers) {
+    unsigned int maximum = 0U;
+    for (int value : numbers) {
+        if (static_cast<unsigned int>(value) > maximum) {
+            maximum = static_cast<unsigned int>(value);
+        }
+    }
+
+    unsigned int mask = 1U;
+    while (maximum > 1U) {
+        maximum >>= 1;
+        mask <<= 1;
+    }
+    return mask;
 }
 
 void bitwiseSortRange(std::vector<int>& numbers, int left, int right, unsigned int mask) {
@@ -41,8 +56,15 @@ void bitwiseSort(std::vector<int>& numbers) {
     if (numbers.size() < 2) {
         return;
     }
-    unsigned int mask = 1U << (std::numeric_limits<int>::digits - 1);
+    unsigned int mask = highestBitMask(numbers);
     bitwiseSortRange(numbers, 0, static_cast<int>(numbers.size()) - 1, mask);
+}
+
+void printArray(const std::vector<int>& numbers) {
+    for (int value : numbers) {
+        std::cout << ' ' << value;
+    }
+    std::cout << '\n';
 }
 
 int main() {
@@ -62,12 +84,11 @@ int main() {
         }
     }
 
+    std::cout << "Original array:";
+    printArray(numbers);
     bitwiseSort(numbers);
     std::cout << "Sorted array:";
-    for (int value : numbers) {
-        std::cout << ' ' << value;
-    }
-    std::cout << '\n';
+    printArray(numbers);
     std::cout << "Sorted: " << (isSorted(numbers) ? "yes" : "no") << '\n';
     return 0;
 }
